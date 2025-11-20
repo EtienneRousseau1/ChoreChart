@@ -1,9 +1,14 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { Input } from "@/components/ui/input";
+import { Badge } from "@/components/ui/badge";
+import { Label } from "@/components/ui/label";
 
 // Default values
-const DEFAULT_ROOMMATES = ["Etienne", "Roommate 2", "Roommate 3", "Roommate 4"];
+const DEFAULT_ROOMMATES = ["Etienne", "Andrew", "Samar", "Chadvik"];
 const DEFAULT_CHORES = ["Kitchen", "Bathroom", "Common Area", "Trash & Recycling"];
 
 // Get default start date (today)
@@ -164,148 +169,142 @@ export default function Home() {
   };
 
   return (
-    <div className="min-h-screen bg-gray-100">
+    <div className="min-h-screen bg-background">
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        <h1 className="text-3xl font-bold text-gray-800 mb-8">Chore Chart</h1>
+        <h1 className="text-4xl font-bold tracking-tight mb-8">Chore Chart</h1>
 
         {/* Current Week Section */}
-        <div className="bg-gradient-to-r from-indigo-500 to-purple-600 text-white rounded-lg p-6 mb-6 shadow-lg">
-          <div className="flex items-center justify-between mb-4">
-            <h2 className="text-2xl font-semibold">This Week&apos;s Chores</h2>
-            <span className="bg-white/20 px-3 py-1 rounded-full text-sm font-semibold">
-              Week {currentWeek}
-            </span>
-          </div>
-          <div className="space-y-3">
-            {roommates.map((roommate, index) => (
-              <div
-                key={index}
-                className="bg-white/10 backdrop-blur-sm rounded-lg p-4 flex justify-between items-center"
-              >
-                <strong className="text-lg">{roommate}</strong>
-                <span className="text-lg">{currentAssignments[index] || "—"}</span>
-              </div>
-            ))}
-          </div>
-        </div>
+        <Card className="mb-6 border-2">
+          <CardHeader>
+            <div className="flex items-center justify-between">
+              <CardTitle className="text-2xl">This Week&apos;s Chores</CardTitle>
+              <Badge variant="secondary" className="text-base px-3 py-1">
+                Week {currentWeek}
+              </Badge>
+            </div>
+          </CardHeader>
+          <CardContent>
+            <div className="space-y-3">
+              {roommates.map((roommate, index) => (
+                <div
+                  key={index}
+                  className="bg-muted rounded-lg p-4 flex justify-between items-center border"
+                >
+                  <strong className="text-lg">{roommate}</strong>
+                  <span className="text-lg font-medium">{currentAssignments[index] || "—"}</span>
+                </div>
+              ))}
+            </div>
+          </CardContent>
+        </Card>
 
         {/* Rotation Table */}
-        <div className="bg-white rounded-lg shadow-md p-6 mb-6">
-          <h2 className="text-xl font-semibold text-gray-700 mb-4">4-Week Rotation Schedule</h2>
-          <div className="overflow-x-auto">
-            <table className="w-full border-collapse">
-              <thead>
-                <tr className="bg-gray-50">
-                  <th className="px-4 py-3 text-left font-semibold text-gray-700 border-b">Week</th>
+        <Card className="mb-6">
+          <CardHeader>
+            <CardTitle>4-Week Rotation Schedule</CardTitle>
+            <CardDescription>
+              View the complete rotation schedule for all weeks
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Week</TableHead>
                   {roommates.map((roommate, index) => (
-                    <th
-                      key={index}
-                      className="px-4 py-3 text-left font-semibold text-gray-700 border-b"
-                    >
-                      {roommate}
-                    </th>
+                    <TableHead key={index}>{roommate}</TableHead>
                   ))}
-                </tr>
-              </thead>
-              <tbody>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
                 {rotation.map((weekAssignments, weekIndex) => {
                   const weekNum = weekIndex + 1;
                   const isCurrentWeek = weekNum === currentWeek;
                   return (
-                    <tr
+                    <TableRow
                       key={weekIndex}
-                      className={`hover:bg-gray-50 ${
-                        isCurrentWeek ? "bg-indigo-50 font-semibold" : ""
-                      }`}
+                      className={isCurrentWeek ? "bg-muted font-semibold" : ""}
                     >
-                      <td
-                        className={`px-4 py-3 border-b ${
-                          isCurrentWeek ? "text-indigo-600" : "text-gray-700"
-                        }`}
-                      >
-                        Week {weekNum}
-                        {isCurrentWeek && (
-                          <span className="ml-2 text-xs bg-indigo-100 text-indigo-600 px-2 py-1 rounded">
-                            Current
-                          </span>
-                        )}
-                      </td>
+                      <TableCell>
+                        <div className="flex items-center gap-2">
+                          Week {weekNum}
+                          {isCurrentWeek && (
+                            <Badge variant="secondary" className="text-xs">
+                              Current
+                            </Badge>
+                          )}
+                        </div>
+                      </TableCell>
                       {weekAssignments.map((chore, choreIndex) => (
-                        <td
-                          key={choreIndex}
-                          className={`px-4 py-3 border-b ${
-                            isCurrentWeek ? "text-indigo-700" : "text-gray-600"
-                          }`}
-                        >
+                        <TableCell key={choreIndex}>
                           {chore}
-                        </td>
+                        </TableCell>
                       ))}
-                    </tr>
+                    </TableRow>
                   );
                 })}
-              </tbody>
-            </table>
-          </div>
-        </div>
+              </TableBody>
+            </Table>
+          </CardContent>
+        </Card>
 
         {/* Settings Section */}
-        <div className="bg-white rounded-lg shadow-md p-6">
-          <h2 className="text-xl font-semibold text-gray-700 mb-4">Settings</h2>
-
-          {/* Roommate Names */}
-          <div className="mb-6">
-            <label className="block text-sm font-medium text-gray-700 mb-2">
-              Roommate Names
-            </label>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-              {roommates.map((roommate, index) => (
-                <input
-                  key={index}
-                  type="text"
-                  value={roommate}
-                  onChange={(e) => handleRoommateChange(index, e.target.value)}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
-                  placeholder={`Roommate ${index + 1}`}
-                />
-              ))}
+        <Card>
+          <CardHeader>
+            <CardTitle>Settings</CardTitle>
+            <CardDescription>
+              Customize roommate names, chores, and rotation start date
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-6">
+            {/* Roommate Names */}
+            <div className="space-y-2">
+              <Label htmlFor="roommates">Roommate Names</Label>
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                {roommates.map((roommate, index) => (
+                  <Input
+                    key={index}
+                    id={`roommate-${index}`}
+                    value={roommate}
+                    onChange={(e) => handleRoommateChange(index, e.target.value)}
+                    placeholder={`Roommate ${index + 1}`}
+                  />
+                ))}
+              </div>
             </div>
-          </div>
 
-          {/* Chore Names */}
-          <div className="mb-6">
-            <label className="block text-sm font-medium text-gray-700 mb-2">
-              Chore Names
-            </label>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-              {chores.map((chore, index) => (
-                <input
-                  key={index}
-                  type="text"
-                  value={chore}
-                  onChange={(e) => handleChoreChange(index, e.target.value)}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
-                  placeholder={`Chore ${index + 1}`}
-                />
-              ))}
+            {/* Chore Names */}
+            <div className="space-y-2">
+              <Label htmlFor="chores">Chore Names</Label>
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                {chores.map((chore, index) => (
+                  <Input
+                    key={index}
+                    id={`chore-${index}`}
+                    value={chore}
+                    onChange={(e) => handleChoreChange(index, e.target.value)}
+                    placeholder={`Chore ${index + 1}`}
+                  />
+                ))}
+              </div>
             </div>
-          </div>
 
-          {/* Start Date */}
-          <div className="mb-4">
-            <label className="block text-sm font-medium text-gray-700 mb-2">
-              Start Date (Week 1 begins on this date)
-            </label>
-            <input
-              type="date"
-              value={startDate}
-              onChange={(e) => setStartDate(e.target.value)}
-              className="px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
-            />
-            <p className="text-xs text-gray-500 mt-1">
-              The rotation automatically updates every week based on this date.
-            </p>
-          </div>
-        </div>
+            {/* Start Date */}
+            <div className="space-y-2">
+              <Label htmlFor="start-date">Start Date (Week 1 begins on this date)</Label>
+              <Input
+                id="start-date"
+                type="date"
+                value={startDate}
+                onChange={(e) => setStartDate(e.target.value)}
+                className="max-w-xs"
+              />
+              <p className="text-sm text-muted-foreground">
+                The rotation automatically updates every week based on this date.
+              </p>
+            </div>
+          </CardContent>
+        </Card>
       </div>
     </div>
   );
